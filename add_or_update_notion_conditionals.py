@@ -219,4 +219,110 @@ def handler(pd: "pipedream"):
                 print("Error updating page: ", e)
         else:
             print("No results found in Title_Author_Found step.")
+            
+            # Create a page in the database with the correct properties
+            try:
+                response = notion.pages.create(
+                    **{
+                        "parent": {
+                            "type": "database_id",
+                            "database_id": "dd768fce-c062-4e4c-99c6-7f674c77e5ed"
+                        },
+                        "properties": {
+                            "Name": {
+                                "title": [
+                                    {
+                                        "text": {
+                                            "content": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["title_long"]
+                                        }
+                                    }
+                                ]
+                            },
+                            "Author(s)": { 
+                                "multi_select": [
+                                    {"name": author} for author in pd.steps["ISBNDB_Call"]["$return_value"]["book"]["authors"]
+                                ]
+                            },
+                            "Type(s)": {
+                                "multi_select": [
+                                    {"name": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["binding"]}
+                                ]
+                            },
+                            "Genre(s)": {
+                                "multi_select": [
+                                    {"name": genre} for genre in pd.steps["ISBNDB_Call"]["$return_value"]["book"]["subjects"]
+                                ]
+                            },
+                            "Publisher(s)": {
+                                "multi_select": [
+                                    {"name": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["publisher"]}
+                                ]
+                            },
+                            "Publication Date": {
+                                "date": {
+                                    "start": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["date_published"]  # Make sure this is in YYYY-MM-DD format
+                                }
+                            },
+                            "Edition": {
+                                "rich_text": [
+                                    {
+                                        "text": {
+                                            "content": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["edition"]
+                                        }
+                                    }
+                                ]
+                            },
+                            "ISBN 10": {
+                                "rich_text": [
+                                    {
+                                        "text": {
+                                            "content": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["isbn10"]
+                                        }
+                                    }
+                                ]
+                            },
+                            "ISBN 13": {
+                                "rich_text": [
+                                    {
+                                        "text": {
+                                            "content": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["isbn13"]
+                                        }
+                                    }
+                                ]
+                            },
+                            "MSRP": {
+                                "number": pd.steps["MSRP_Check"]["$return_value"]["foo"]["msrp"]
+                            },
+                            "Page Count": {
+                                "number": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["pages"]
+                            },
+                            "Number of Copies": {
+                                "number": 1
+                            },
+                            "For Future Review": {
+                                "checkbox": True
+                            },
+                            "Status": {
+                                "status": {
+                                    "name": "Ready to Start"
+                                }
+                            }
+                        },
+                        "children": [
+                            {
+                                "object": "block",
+                                "type": "image",
+                                "image": {
+                                    "type": "external",
+                                    "external": {
+                                        "url": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["image"]
+                                    }
+                                }
+                            }
+                        ]
+                    }
+                )
+                print("New entry creation successful: ", response)
+            except Exception as e:
+                print("Error updating page: ", e)
 

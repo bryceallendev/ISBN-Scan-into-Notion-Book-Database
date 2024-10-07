@@ -68,15 +68,15 @@ def handler(pd: "pipedream"):
             #        }
             #    ]
             #},
-            "ISBN 10": {
-                "rich_text": [
-                    {
-                        "text": {
-                            "content": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["isbn10"]
-                        }
-                    }
-                ]
-            },
+            #"ISBN 10": {
+            #    "rich_text": [
+            #        {
+            #            "text": {
+            #                "content": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["isbn10"]
+            #            }
+            #        }
+            #    ]
+            #},
             "ISBN 13": {
                 "rich_text": [
                     {
@@ -130,6 +130,20 @@ def handler(pd: "pipedream"):
                     "start": publication_date  # Make sure this is in the correct YYYY-MM-DD format
                 }
             }
+        
+        # Only add "ISBN 10" if it exists
+        isbn_10 = pd.steps["ISBNDB_Call"]["$return_value"]["book"]["isbn10"]
+        
+        if isbn_10:
+            properties["ISBN 10"] = {
+            "rich_text": [
+                {
+                    "text": {
+                        "content": isbn_10
+                    }
+                }
+            ]
+        }
         
         # Update the properties (example: updating a text and a number property)
         try:
@@ -221,15 +235,15 @@ def handler(pd: "pipedream"):
                 #        }
                 #    ]
                 #},
-                "ISBN 10": {
-                    "rich_text": [
-                        {
-                            "text": {
-                                "content": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["isbn10"]
-                            }
-                        }
-                    ]
-                },
+                #"ISBN 10": {
+                #    "rich_text": [
+                #        {
+                #            "text": {
+                #                "content": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["isbn10"]
+                #            }
+                #        }
+                #    ]
+                #},
                 "ISBN 13": {
                     "rich_text": [
                         {
@@ -283,7 +297,21 @@ def handler(pd: "pipedream"):
                         "start": publication_date  # Make sure this is in the correct YYYY-MM-DD format
                     }
                 }
-
+            
+            # Only add "ISBN 10" if it exists
+            isbn_10 = pd.steps["ISBNDB_Call"]["$return_value"]["book"]["isbn10"]
+            
+            if isbn_10:
+                properties["ISBN 10"] = {
+                "rich_text": [
+                    {
+                        "text": {
+                            "content": isbn_10
+                        }
+                    }
+                ]
+            }
+            
             # Update the properties (example: updating a text and a number property)
             try:
                 response = notion.pages.update(
@@ -341,15 +369,15 @@ def handler(pd: "pipedream"):
                 #        }
                 #    ]
                 #},
-                "ISBN 10": {
-                    "rich_text": [
-                        {
-                            "text": {
-                                "content": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["isbn10"]
-                            }
-                        }
-                    ]
-                },
+                #"ISBN 10": {
+                #    "rich_text": [
+                #        {
+                #            "text": {
+                #                "content": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["isbn10"]
+                #            }
+                #        }
+                #    ]
+                #},
                 "ISBN 13": {
                     "rich_text": [
                         {
@@ -411,6 +439,20 @@ def handler(pd: "pipedream"):
                         "start": publication_date  # Make sure this is in the correct YYYY-MM-DD format
                     }
                 }
+            
+            # Only add "ISBN 10" if it exists
+            isbn_10 = pd.steps["ISBNDB_Call"]["$return_value"]["book"]["isbn10"]
+            
+            if isbn_10:
+                properties["ISBN 10"] = {
+                "rich_text": [
+                    {
+                        "text": {
+                            "content": isbn_10
+                        }
+                    }
+                ]
+            }
             
             # Database to add page to
             parent = {

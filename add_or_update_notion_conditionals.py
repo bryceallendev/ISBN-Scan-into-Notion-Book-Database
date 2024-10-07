@@ -22,82 +22,115 @@ def handler(pd: "pipedream"):
         #page_id = pd.steps["Search_Book_Library_Database"]["$return_value.results[0]"]["id"]
         page_id = search_results[0]["id"]
         print("Page ID: ", page_id)
+        
+        # Book Properties (excluding Edition)
+        properties = {
+            "Name": {
+                "title": [
+                    {
+                        "text": {
+                            "content": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["title_long"]
+                        }
+                    }
+                ]
+            },
+            "Author(s)": { 
+                "multi_select": [
+                    {"name": author} for author in pd.steps["ISBNDB_Call"]["$return_value"]["book"]["authors"]
+                ]
+            },
+            "Type(s)": {
+                "multi_select": [
+                    {"name": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["binding"]}
+                ]
+            },
+            "Genre(s)": {
+                "multi_select": [
+                    {"name": genre.replace(",", "_")} for genre in pd.steps["ISBNDB_Call"]["$return_value"]["book"]["subjects"]
+                ]
+            },
+            "Publisher(s)": {
+                "multi_select": [
+                    {"name": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["publisher"].replace(",", "_")}
+                ]
+            },
+            #"Publication Date": {
+            #    "date": {
+            #        "start": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["date_published"]  # Make sure this is in YYYY-MM-DD format
+            #    }
+            #},
+            #"Edition": {
+            #    "rich_text": [
+            #        {
+            #            "text": {
+            #                "content": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["edition"] or "N/A"
+            #            }
+            #        }
+            #    ]
+            #},
+            "ISBN 10": {
+                "rich_text": [
+                    {
+                        "text": {
+                            "content": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["isbn10"]
+                        }
+                    }
+                ]
+            },
+            "ISBN 13": {
+                "rich_text": [
+                    {
+                        "text": {
+                            "content": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["isbn13"]
+                        }
+                    }
+                ]
+            },
+            "MSRP": {
+                "number": pd.steps["MSRP_Check"]["$return_value"]["foo"]["msrp"]
+            },
+            "For Future Review": {
+                "checkbox": True
+            },
+            "Page Count": {
+                "number": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["pages"]
+            }
+        
+        }
+        
+        # Only add "Edition" if it exists
+        edition = pd.steps["ISBNDB_Call"]["$return_value"]["book"].get("edition", None)
+        if edition:
+            properties["Edition"] = {
+                "rich_text": [
+                    {
+                        "text": {
+                            "content": edition
+                        }
+                    }
+                ]
+            }
+            
+        # Safely get the "date_published" field, and default to None if it doesn't exist
+        publication_date = pd.steps["ISBNDB_Call"]["$return_value"]["book"].get("date_published", None)
+        
+        # Check if the publication date is an integer (just a year), and if so, convert it to a string
+        if isinstance(publication_date, int):
+            publication_date = str(publication_date)
 
+        # Only add the "Publication Date" property if the date is more than just a 4-digit year
+        if publication_date and len(publication_date) > 4:
+            properties["Publication Date"] = {
+                "date": {
+                    "start": publication_date  # Make sure this is in the correct YYYY-MM-DD format
+                }
+            }
+        
         # Update the properties (example: updating a text and a number property)
         try:
             response = notion.pages.update(
-                **{
-                    "page_id": page_id,
-                    "properties": {
-                        "Name": {
-                            "title": [
-                                {
-                                    "text": {
-                                        "content": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["title_long"]
-                                    }
-                                }
-                            ]
-                        },
-                        "Author(s)": { 
-                            "multi_select": [
-                                {"name": author} for author in pd.steps["ISBNDB_Call"]["$return_value"]["book"]["authors"]
-                            ]
-                        },
-                        "Type(s)": {
-                            "multi_select": [
-                                {"name": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["binding"]}
-                            ]
-                        },
-                        "Genre(s)": {
-                            "multi_select": [
-                                {"name": genre} for genre in pd.steps["ISBNDB_Call"]["$return_value"]["book"]["subjects"]
-                            ]
-                        },
-                        "Publisher(s)": {
-                            "multi_select": [
-                                {"name": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["publisher"]}
-                            ]
-                        },
-                        "Publication Date": {
-                            "date": {
-                                "start": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["date_published"]  # Make sure this is in YYYY-MM-DD format
-                            }
-                        },
-                        "Edition": {
-                            "rich_text": [
-                                {
-                                    "text": {
-                                        "content": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["edition"]
-                                    }
-                                }
-                            ]
-                        },
-                        "ISBN 10": {
-                            "rich_text": [
-                                {
-                                    "text": {
-                                        "content": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["isbn10"]
-                                    }
-                                }
-                            ]
-                        },
-                        "ISBN 13": {
-                            "rich_text": [
-                                {
-                                    "text": {
-                                        "content": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["isbn13"]
-                                    }
-                                }
-                            ]
-                        },
-                        "MSRP": {
-                            "number": pd.steps["MSRP_Check"]["$return_value"]["foo"]["msrp"]
-                        },
-                        "Page Count": {
-                            "number": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["pages"]
-                        }
-                    }
-                }
+                page_id=page_id,
+                properties=properties
             )
             print("Update successful: ", response)
         except Exception as e:
@@ -137,82 +170,115 @@ def handler(pd: "pipedream"):
             
             page_id = filterResponse.get("results")[0]["id"]
             print("Page ID: ", page_id)
+            
+            # Book Properties (excluding Edition)
+            properties = {
+                "Name": {
+                    "title": [
+                        {
+                            "text": {
+                                "content": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["title_long"]
+                            }
+                        }
+                    ]
+                },
+                "Author(s)": { 
+                    "multi_select": [
+                        {"name": author} for author in pd.steps["ISBNDB_Call"]["$return_value"]["book"]["authors"]
+                    ]
+                },
+                "Type(s)": {
+                    "multi_select": [
+                        {"name": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["binding"]}
+                    ]
+                },
+                "Genre(s)": {
+                    "multi_select": [
+                        {"name": genre.replace(",", "_")} for genre in pd.steps["ISBNDB_Call"]["$return_value"]["book"]["subjects"]
+                    ]
+                },
+                "Publisher(s)": {
+                    "multi_select": [
+                        {"name": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["publisher"].replace(",", "_")}
+                    ]
+                },
+                #"Publication Date": {
+                #    "date": {
+                #        "start": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["date_published"]  # Make sure this is in YYYY-MM-DD format
+                #    }
+                #},
+                #"Edition": {
+                #    "rich_text": [
+                #        {
+                #            "text": {
+                #                "content": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["edition"] or "N/A"
+                #            }
+                #        }
+                #    ]
+                #},
+                "ISBN 10": {
+                    "rich_text": [
+                        {
+                            "text": {
+                                "content": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["isbn10"]
+                            }
+                        }
+                    ]
+                },
+                "ISBN 13": {
+                    "rich_text": [
+                        {
+                            "text": {
+                                "content": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["isbn13"]
+                            }
+                        }
+                    ]
+                },
+                "MSRP": {
+                    "number": pd.steps["MSRP_Check"]["$return_value"]["foo"]["msrp"]
+                },
+                "For Future Review": {
+                    "checkbox": True
+                },
+                "Page Count": {
+                    "number": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["pages"]
+                }
+            
+            }
+            
+            # Only add "Edition" if it exists
+            edition = pd.steps["ISBNDB_Call"]["$return_value"]["book"].get("edition", None)
+            if edition:
+                properties["Edition"] = {
+                    "rich_text": [
+                        {
+                            "text": {
+                                "content": edition
+                            }
+                        }
+                    ]
+                }
+            
+            # Safely get the "date_published" field, and default to None if it doesn't exist
+            publication_date = pd.steps["ISBNDB_Call"]["$return_value"]["book"].get("date_published", None)
+            
+            # Check if the publication date is an integer (just a year), and if so, convert it to a string
+            if isinstance(publication_date, int):
+                publication_date = str(publication_date)
+
+            # Only add the "Publication Date" property if the date is more than just a 4-digit year
+            if publication_date and len(publication_date) > 4:
+                properties["Publication Date"] = {
+                    "date": {
+                        "start": publication_date  # Make sure this is in the correct YYYY-MM-DD format
+                    }
+                }
 
             # Update the properties (example: updating a text and a number property)
             try:
                 response = notion.pages.update(
-                    **{
-                        "page_id": page_id,
-                        "properties": {
-                            "Name": {
-                                "title": [
-                                    {
-                                        "text": {
-                                            "content": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["title_long"]
-                                        }
-                                    }
-                                ]
-                            },
-                            "Author(s)": { 
-                                "multi_select": [
-                                    {"name": author} for author in pd.steps["ISBNDB_Call"]["$return_value"]["book"]["authors"]
-                                ]
-                            },
-                            "Type(s)": {
-                                "multi_select": [
-                                    {"name": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["binding"]}
-                                ]
-                            },
-                            "Genre(s)": {
-                                "multi_select": [
-                                    {"name": genre} for genre in pd.steps["ISBNDB_Call"]["$return_value"]["book"]["subjects"]
-                                ]
-                            },
-                            "Publisher(s)": {
-                                "multi_select": [
-                                    {"name": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["publisher"]}
-                                ]
-                            },
-                            "Publication Date": {
-                                "date": {
-                                    "start": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["date_published"]  # Make sure this is in YYYY-MM-DD format
-                                }
-                            },
-                            "Edition": {
-                                "rich_text": [
-                                    {
-                                        "text": {
-                                            "content": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["edition"]
-                                        }
-                                    }
-                                ]
-                            },
-                            "ISBN 10": {
-                                "rich_text": [
-                                    {
-                                        "text": {
-                                            "content": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["isbn10"]
-                                        }
-                                    }
-                                ]
-                            },
-                            "ISBN 13": {
-                                "rich_text": [
-                                    {
-                                        "text": {
-                                            "content": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["isbn13"]
-                                        }
-                                    }
-                                ]
-                            },
-                            "MSRP": {
-                                "number": pd.steps["MSRP_Check"]["$return_value"]["foo"]["msrp"]
-                            },
-                            "Page Count": {
-                                "number": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["pages"]
-                            }
-                        }
-                    }
+                    page_id=page_id,
+                    properties=properties
                 )
                 print("Update successful: ", response)
             except Exception as e:
@@ -220,108 +286,145 @@ def handler(pd: "pipedream"):
         else:
             print("No results found in Title_Author_Found step.")
             
+            # Book Properties (excluding Edition)
+            properties = {
+                "Name": {
+                    "title": [
+                        {
+                            "text": {
+                                "content": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["title_long"]
+                            }
+                        }
+                    ]
+                },
+                "Author(s)": { 
+                    "multi_select": [
+                        {"name": author} for author in pd.steps["ISBNDB_Call"]["$return_value"]["book"]["authors"]
+                    ]
+                },
+                "Type(s)": {
+                    "multi_select": [
+                        {"name": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["binding"]}
+                    ]
+                },
+                "Genre(s)": {
+                    "multi_select": [
+                        {"name": genre.replace(",", "_")} for genre in pd.steps["ISBNDB_Call"]["$return_value"]["book"]["subjects"]
+                    ]
+                },
+                "Publisher(s)": {
+                    "multi_select": [
+                        {"name": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["publisher"].replace(",", "_")}
+                    ]
+                },
+                #"Publication Date": {
+                #    "date": {
+                #        "start": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["date_published"]  # Make sure this is in YYYY-MM-DD format
+                #    }
+                #},
+                #"Edition": {
+                #    "rich_text": [
+                #        {
+                #            "text": {
+                #                "content": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["edition"] or "N/A"
+                #            }
+                #        }
+                #    ]
+                #},
+                "ISBN 10": {
+                    "rich_text": [
+                        {
+                            "text": {
+                                "content": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["isbn10"]
+                            }
+                        }
+                    ]
+                },
+                "ISBN 13": {
+                    "rich_text": [
+                        {
+                            "text": {
+                                "content": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["isbn13"]
+                            }
+                        }
+                    ]
+                },
+                "MSRP": {
+                    "number": pd.steps["MSRP_Check"]["$return_value"]["foo"]["msrp"]
+                },
+                "For Future Review": {
+                    "checkbox": True
+                },
+                "Page Count": {
+                    "number": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["pages"]
+                },
+                "Status": {
+                    "status": {
+                        "name": "Ready to Start"
+                    }
+                },
+                "Number of Copies": {
+                    "number": 1
+                }
+            
+            }
+            
+            # Only add "Edition" if it exists
+            edition = pd.steps["ISBNDB_Call"]["$return_value"]["book"].get("edition", None)
+            if edition:
+                properties["Edition"] = {
+                    "rich_text": [
+                        {
+                            "text": {
+                                "content": edition
+                            }
+                        }
+                    ]
+                }
+            
+            # Safely get the "date_published" field, and default to None if it doesn't exist
+            publication_date = pd.steps["ISBNDB_Call"]["$return_value"]["book"].get("date_published", None)
+            
+            # Check if the publication date is an integer (just a year), and if so, convert it to a string
+            if isinstance(publication_date, int):
+                publication_date = str(publication_date)
+
+            # Only add the "Publication Date" property if the date is more than just a 4-digit year
+            if publication_date and len(publication_date) > 4:
+                properties["Publication Date"] = {
+                    "date": {
+                        "start": publication_date  # Make sure this is in the correct YYYY-MM-DD format
+                    }
+                }
+            
+            # Database to add page to
+            parent = {
+                "type": "database_id",
+                "database_id": "dd768fce-c062-4e4c-99c6-7f674c77e5ed"
+            }
+            
+            # Add cover image as page content
+            children = [
+                {
+                    "object": "block",
+                    "type": "image",
+                    "image": {
+                        "type": "external",
+                        "external": {
+                            "url": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["image"]
+                        }
+                    }
+                }
+            ]
+            
             # Create a page in the database with the correct properties
             try:
                 response = notion.pages.create(
-                    **{
-                        "parent": {
-                            "type": "database_id",
-                            "database_id": "dd768fce-c062-4e4c-99c6-7f674c77e5ed"
-                        },
-                        "properties": {
-                            "Name": {
-                                "title": [
-                                    {
-                                        "text": {
-                                            "content": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["title_long"]
-                                        }
-                                    }
-                                ]
-                            },
-                            "Author(s)": { 
-                                "multi_select": [
-                                    {"name": author} for author in pd.steps["ISBNDB_Call"]["$return_value"]["book"]["authors"]
-                                ]
-                            },
-                            "Type(s)": {
-                                "multi_select": [
-                                    {"name": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["binding"]}
-                                ]
-                            },
-                            "Genre(s)": {
-                                "multi_select": [
-                                    {"name": genre} for genre in pd.steps["ISBNDB_Call"]["$return_value"]["book"]["subjects"]
-                                ]
-                            },
-                            "Publisher(s)": {
-                                "multi_select": [
-                                    {"name": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["publisher"]}
-                                ]
-                            },
-                            "Publication Date": {
-                                "date": {
-                                    "start": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["date_published"]  # Make sure this is in YYYY-MM-DD format
-                                }
-                            },
-                            "Edition": {
-                                "rich_text": [
-                                    {
-                                        "text": {
-                                            "content": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["edition"]
-                                        }
-                                    }
-                                ]
-                            },
-                            "ISBN 10": {
-                                "rich_text": [
-                                    {
-                                        "text": {
-                                            "content": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["isbn10"]
-                                        }
-                                    }
-                                ]
-                            },
-                            "ISBN 13": {
-                                "rich_text": [
-                                    {
-                                        "text": {
-                                            "content": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["isbn13"]
-                                        }
-                                    }
-                                ]
-                            },
-                            "MSRP": {
-                                "number": pd.steps["MSRP_Check"]["$return_value"]["foo"]["msrp"]
-                            },
-                            "Page Count": {
-                                "number": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["pages"]
-                            },
-                            "Number of Copies": {
-                                "number": 1
-                            },
-                            "For Future Review": {
-                                "checkbox": True
-                            },
-                            "Status": {
-                                "status": {
-                                    "name": "Ready to Start"
-                                }
-                            }
-                        },
-                        "children": [
-                            {
-                                "object": "block",
-                                "type": "image",
-                                "image": {
-                                    "type": "external",
-                                    "external": {
-                                        "url": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["image"]
-                                    }
-                                }
-                            }
-                        ]
-                    }
+                    parent=parent,
+                    properties=properties,
+                    children=children
                 )
+                
                 print("New entry creation successful: ", response)
             except Exception as e:
                 print("Error updating page: ", e)

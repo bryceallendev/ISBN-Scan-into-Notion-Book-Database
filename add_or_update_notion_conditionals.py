@@ -91,12 +91,22 @@ def handler(pd: "pipedream"):
             },
             "For Future Review": {
                 "checkbox": True
-            },
-            "Page Count": {
-                "number": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["pages"]
             }
+            #"Page Count": {
+            #    "number": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["pages"]
+            #}
         
         }
+        
+        # Only add "Page Count" if it exists
+        page_count = pd.steps["ISBNDB_Call"]["$return_value"]["book"].get("pages", None)
+        
+        
+        if page_count:
+            properties["Page Count"] = {
+                "number": page_count
+            }
+        
         
         # Only add "Edition" if it exists
         edition = pd.steps["ISBNDB_Call"]["$return_value"]["book"].get("edition", None)
@@ -258,12 +268,21 @@ def handler(pd: "pipedream"):
                 },
                 "For Future Review": {
                     "checkbox": True
-                },
-                "Page Count": {
-                    "number": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["pages"]
                 }
+                #"Page Count": {
+                #    "number": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["pages"]
+                #}
             
             }
+            
+            # Only add "Page Count" if it exists
+            page_count = pd.steps["ISBNDB_Call"]["$return_value"]["book"].get("pages", None)
+            
+            
+            if page_count:
+                properties["Page Count"] = {
+                    "number": page_count
+                }
             
             # Only add "Edition" if it exists
             edition = pd.steps["ISBNDB_Call"]["$return_value"]["book"].get("edition", None)
@@ -393,9 +412,9 @@ def handler(pd: "pipedream"):
                 "For Future Review": {
                     "checkbox": True
                 },
-                "Page Count": {
-                    "number": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["pages"]
-                },
+                #"Page Count": {
+                #    "number": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["pages"]
+                #},
                 "Status": {
                     "status": {
                         "name": "Ready to Start"
@@ -406,6 +425,15 @@ def handler(pd: "pipedream"):
                 }
             
             }
+            
+            # Only add "Page Count" if it exists
+            page_count = pd.steps["ISBNDB_Call"]["$return_value"]["book"].get("pages", None)
+            
+            
+            if page_count:
+                properties["Page Count"] = {
+                    "number": page_count
+                }
             
             # Only add "Edition" if it exists
             edition = pd.steps["ISBNDB_Call"]["$return_value"]["book"].get("edition", None)

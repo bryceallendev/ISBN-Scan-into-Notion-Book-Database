@@ -44,11 +44,11 @@ def handler(pd: "pipedream"):
             #        {"name": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["binding"]}
             #    ]
             #},
-            "Genre(s)": {
-                "multi_select": [
-                    {"name": genre.replace(",", "_")} for genre in pd.steps["ISBNDB_Call"]["$return_value"]["book"]["subjects"]
-                ]
-            },
+            #"Genre(s)": {
+            #    "multi_select": [
+            #        {"name": genre.replace(",", "_")} for genre in pd.steps["ISBNDB_Call"]["$return_value"]["book"]["subjects"]
+            #    ]
+            #},
             "Publisher(s)": {
                 "multi_select": [
                     {"name": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["publisher"].replace(",", "_")}
@@ -97,6 +97,16 @@ def handler(pd: "pipedream"):
             #}
         
         }
+        
+        # Only add "Genres(s)" if it exists
+        genres = pd.steps["ISBNDB_Call"]["$return_value"]["book"].get("subjects", None)
+        
+        if genres:
+            properties["Genre(s)"] = {
+                "multi_select": [
+                    {"name": genre.replace(",", "_")} for genre in genres
+                ]
+            }
         
         # Only add "Type(s)" if it exists
         book_type = pd.steps["ISBNDB_Call"]["$return_value"]["book"].get("binding", None)
@@ -232,11 +242,11 @@ def handler(pd: "pipedream"):
                 #        {"name": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["binding"]}
                 #    ]
                 #},
-                "Genre(s)": {
-                    "multi_select": [
-                        {"name": genre.replace(",", "_")} for genre in pd.steps["ISBNDB_Call"]["$return_value"]["book"]["subjects"]
-                    ]
-                },
+                #"Genre(s)": {
+                #    "multi_select": [
+                #        {"name": genre.replace(",", "_")} for genre in pd.steps["ISBNDB_Call"]["$return_value"]["book"]["subjects"]
+                #    ]
+                #},
                 "Publisher(s)": {
                     "multi_select": [
                         {"name": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["publisher"].replace(",", "_")}
@@ -285,6 +295,16 @@ def handler(pd: "pipedream"):
                 #}
             
             }
+            
+            # Only add "Genres(s)" if it exists
+            genres = pd.steps["ISBNDB_Call"]["$return_value"]["book"].get("subjects", None)
+            
+            if genres:
+                properties["Genre(s)"] = {
+                    "multi_select": [
+                        {"name": genre.replace(",", "_")} for genre in genres
+                    ]
+                }
             
             # Only add "Type(s)" if it exists
             book_type = pd.steps["ISBNDB_Call"]["$return_value"]["book"].get("binding", None)
@@ -386,11 +406,11 @@ def handler(pd: "pipedream"):
                 #        {"name": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["binding"]}
                 #    ]
                 #},
-                "Genre(s)": {
-                    "multi_select": [
-                        {"name": genre.replace(",", "_")} for genre in pd.steps["ISBNDB_Call"]["$return_value"]["book"]["subjects"]
-                    ]
-                },
+                #"Genre(s)": {
+                #    "multi_select": [
+                #        {"name": genre.replace(",", "_")} for genre in genres
+                #    ]
+                #},
                 "Publisher(s)": {
                     "multi_select": [
                         {"name": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["publisher"].replace(",", "_")}
@@ -447,6 +467,17 @@ def handler(pd: "pipedream"):
                 }
             
             }
+            
+            # Only add "Genres(s)" if it exists
+            genres = pd.steps["ISBNDB_Call"]["$return_value"]["book"].get("subjects", None)
+            
+            if genres:
+                properties["Genre(s)"] = {
+                    "multi_select": [
+                        {"name": genre.replace(",", "_")} for genre in genres
+                    ]
+                }
+            
             
             # Only add "Type(s)" if it exists
             book_type = pd.steps["ISBNDB_Call"]["$return_value"]["book"].get("binding", None)

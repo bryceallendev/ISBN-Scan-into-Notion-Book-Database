@@ -100,6 +100,11 @@ def handler(pd: "pipedream"):
         
         # Only add "Edition" if it exists
         edition = pd.steps["ISBNDB_Call"]["$return_value"]["book"].get("edition", None)
+        
+        # Check if the edition is an integer, and if so, convert it to a string
+        if isinstance(edition, int):
+            edition = str(edition)
+        
         if edition:
             properties["Edition"] = {
                 "rich_text": [
@@ -248,6 +253,11 @@ def handler(pd: "pipedream"):
             
             # Only add "Edition" if it exists
             edition = pd.steps["ISBNDB_Call"]["$return_value"]["book"].get("edition", None)
+            
+            # Check if the edition is an integer, and if so, convert it to a string
+            if isinstance(edition, int):
+                edition = str(edition)
+            
             if edition:
                 properties["Edition"] = {
                     "rich_text": [
@@ -371,6 +381,11 @@ def handler(pd: "pipedream"):
             
             # Only add "Edition" if it exists
             edition = pd.steps["ISBNDB_Call"]["$return_value"]["book"].get("edition", None)
+            
+            # Check if the edition is an integer, and if so, convert it to a string
+            if isinstance(edition, int):
+                edition = str(edition)
+            
             if edition:
                 properties["Edition"] = {
                     "rich_text": [

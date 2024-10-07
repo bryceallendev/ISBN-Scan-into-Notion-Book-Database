@@ -132,7 +132,7 @@ def handler(pd: "pipedream"):
             }
         
         # Only add "ISBN 10" if it exists
-        isbn_10 = pd.steps["ISBNDB_Call"]["$return_value"]["book"]["isbn10"]
+        isbn_10 = pd.steps["ISBNDB_Call"]["$return_value"]["book"].get("isbn10", None)
         
         if isbn_10:
             properties["ISBN 10"] = {
@@ -299,7 +299,7 @@ def handler(pd: "pipedream"):
                 }
             
             # Only add "ISBN 10" if it exists
-            isbn_10 = pd.steps["ISBNDB_Call"]["$return_value"]["book"]["isbn10"]
+            isbn_10 = pd.steps["ISBNDB_Call"]["$return_value"]["book"].get("isbn10", None)
             
             if isbn_10:
                 properties["ISBN 10"] = {
@@ -441,7 +441,7 @@ def handler(pd: "pipedream"):
                 }
             
             # Only add "ISBN 10" if it exists
-            isbn_10 = pd.steps["ISBNDB_Call"]["$return_value"]["book"]["isbn10"]
+            isbn_10 = pd.steps["ISBNDB_Call"]["$return_value"]["book"].get("isbn10", None)
             
             if isbn_10:
                 properties["ISBN 10"] = {

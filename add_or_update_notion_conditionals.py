@@ -34,11 +34,11 @@ def handler(pd: "pipedream"):
             #        }
             #    ]
             #},
-            "Author(s)": { 
-                "multi_select": [
-                    {"name": author.replace(",", "_")} for author in pd.steps["ISBNDB_Call"]["$return_value"]["book"]["authors"]
-                ]
-            },
+            #"Author(s)": { 
+            #    "multi_select": [
+            #        {"name": author.replace(",", "_")} for author in pd.steps["ISBNDB_Call"]["$return_value"]["book"]["authors"]
+            #    ]
+            #},
             #"Type(s)": {
             #    "multi_select": [
             #        {"name": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["binding"]}
@@ -97,6 +97,16 @@ def handler(pd: "pipedream"):
             #}
         
         }
+        
+        # Only add "Genres(s)" if it exists
+        authors = pd.steps["ISBNDB_Call"]["$return_value"]["book"].get("authors", None)
+        
+        if authors:
+            properties["Author(s)"] = { 
+                "multi_select": [
+                    {"name": author.replace(",", "_")} for author in pd.steps["ISBNDB_Call"]["$return_value"]["book"]["authors"]
+                ]
+            }
         
         # Only add title_long as "Name" if it exists
         book_title = pd.steps["ISBNDB_Call"]["$return_value"]["book"].get("title_long", None)
@@ -259,11 +269,11 @@ def handler(pd: "pipedream"):
                 #        }
                 #    ]
                 #},
-                "Author(s)": { 
-                    "multi_select": [
-                        {"name": author.replace(",", "_")} for author in pd.steps["ISBNDB_Call"]["$return_value"]["book"]["authors"]
-                    ]
-                },
+                #"Author(s)": { 
+                #    "multi_select": [
+                #        {"name": author.replace(",", "_")} for author in pd.steps["ISBNDB_Call"]["$return_value"]["book"]["authors"]
+                #    ]
+                #},
                 #"Type(s)": {
                 #    "multi_select": [
                 #        {"name": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["binding"]}
@@ -322,6 +332,16 @@ def handler(pd: "pipedream"):
                 #}
             
             }
+            
+            # Only add "Genres(s)" if it exists
+            authors = pd.steps["ISBNDB_Call"]["$return_value"]["book"].get("authors", None)
+            
+            if authors:
+                properties["Author(s)"] = { 
+                    "multi_select": [
+                        {"name": author.replace(",", "_")} for author in pd.steps["ISBNDB_Call"]["$return_value"]["book"]["authors"]
+                    ]
+                }
             
             # Only add title_long as "Name" if it exists
             book_title = pd.steps["ISBNDB_Call"]["$return_value"]["book"].get("title_long", None)
@@ -450,11 +470,11 @@ def handler(pd: "pipedream"):
                 #        }
                 #    ]
                 #},
-                "Author(s)": { 
-                    "multi_select": [
-                        {"name": author.replace(",", "_")} for author in pd.steps["ISBNDB_Call"]["$return_value"]["book"]["authors"]
-                    ]
-                },
+                #"Author(s)": { 
+                #    "multi_select": [
+                #        {"name": author.replace(",", "_")} for author in pd.steps["ISBNDB_Call"]["$return_value"]["book"]["authors"]
+                #    ]
+                #},
                 #"Type(s)": {
                 #    "multi_select": [
                 #        {"name": pd.steps["ISBNDB_Call"]["$return_value"]["book"]["binding"]}
@@ -521,6 +541,16 @@ def handler(pd: "pipedream"):
                 }
             
             }
+            
+            # Only add "Genres(s)" if it exists
+            authors = pd.steps["ISBNDB_Call"]["$return_value"]["book"].get("authors", None)
+            
+            if authors:
+                properties["Author(s)"] = { 
+                    "multi_select": [
+                        {"name": author.replace(",", "_")} for author in pd.steps["ISBNDB_Call"]["$return_value"]["book"]["authors"]
+                    ]
+                }
             
             # Only add title_long as "Name" if it exists
             book_title = pd.steps["ISBNDB_Call"]["$return_value"]["book"].get("title_long", None)

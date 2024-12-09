@@ -1,8 +1,25 @@
-import requests
 import json
-
 import requests
 from notion_client import Client
+import smtplib
+
+# Email Configurations
+smtp_server = "smtp.gmail.com"
+smtp_port = 587
+sender_email_id = ""
+sender_email_id_password = "" # Should use a key management system instead; REPLACE BEFORE PLACING INTO VERSION CONTROL!!
+receiver_email_id = ""
+
+# Create SMTP session
+s = smtplib.SMTP(smtp_server, smtp_port)
+
+# Start TLS for security
+s.starttls()
+
+s.login(sender_email_id, sender_email_id_password)
+
+# Message to be sent
+message = "Hello, Bryce! \n Here's a record of the books you just scanned.\n \n"
 
 ## Notion API Access
 
@@ -250,7 +267,9 @@ for i in isbn_array:
                 properties=properties
             )
             print("Update successful: ", response)
+            message = message + "Updated " + book_data["book"]["title_long"] + " by " + book_data["book"]["authors"][0]  + " (" + book_data["book"]["isbn13"] +  ")" + "\n"
         except Exception as e:
+            message = message + "Error with " + book_data["book"]["title_long"] + " by " + book_data["book"]["authors"][0]  + " (" + book_data["book"]["isbn13"] +  ")" + "\n"
             print("Error updating page: ", e)
             
     #If a Notion page is not found with the right ISBN
@@ -296,7 +315,9 @@ for i in isbn_array:
                     properties=properties
                 )
                 print("Update successful: ", response)
+                message = message + "Updated " + book_data["book"]["title_long"] + " by " + book_data["book"]["authors"][0]  + " (" + book_data["book"]["isbn13"] +  ")" + "\n"
             except Exception as e:
+                message = message + "Error with " + book_data["book"]["title_long"] + " by " + book_data["book"]["authors"][0]  + " (" + book_data["book"]["isbn13"] +  ")" + "\n"
                 print("Error updating page: ", e)
         else:
             print("No results found in Title_Author_Found step.")
@@ -343,10 +364,19 @@ for i in isbn_array:
                 )
                 
                 print("New entry creation successful: ", response)
+                message = message + "Created " + book_data["book"]["title_long"] + " by " + book_data["book"]["authors"][0]  + " (" + book_data["book"]["isbn13"] +  ")" + "\n"
             except Exception as e:
+                message = message + "Error with " + book_data["book"]["title_long"] + " by " + book_data["book"]["authors"][0]  + " (" + book_data["book"]["isbn13"] +  ")" + "\n"
                 print("Error updating page: ", e)
 
 ## SEND COMPLETE PROCESS EMAIL WITH SUCCESSFUL AND ERROR BOOKS (TITLE, AUTHOR, ISBN)
+
+# sending the mail
+s.sendmail(sender_email_id, receiver_email_id, message)
+
+# terminating the session
+s.quit()
+print(f"Notification email has been sent.")
 
 ## CLEAR SCANNER INPUT FILE FOR FUTURE SCANS
 open(input_file_path, 'w').close()

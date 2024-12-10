@@ -2,13 +2,15 @@ import json
 import requests
 from notion_client import Client
 import smtplib
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
 
 # Email Configurations
 smtp_server = "smtp.gmail.com"
 smtp_port = 587
-sender_email_id = ""
-sender_email_id_password = "" # Should use a key management system instead; REPLACE BEFORE PLACING INTO VERSION CONTROL!!
-receiver_email_id = ""
+sender_email_id = "brycejordanallen@gmail.com"
+sender_email_id_password = "kbfj dnfd zlhe yvre" # Should use a key management system instead; REPLACE BEFORE PLACING INTO VERSION CONTROL!!
+receiver_email_id = "bryjallen@icloud.com"
 
 # Create SMTP session
 s = smtplib.SMTP(smtp_server, smtp_port)
@@ -19,11 +21,18 @@ s.starttls()
 s.login(sender_email_id, sender_email_id_password)
 
 # Message to be sent
-message = "Hello, Bryce! \n Here's a record of the books you just scanned.\n \n"
+message = MIMEMultipart()
+message['From'] = sender_email_id
+message['To'] = receiver_email_id
+
+body = "Hello, Bryce! \n Here's a record of the books you just scanned.\n \n"
+created_body = ""
+updated_body = ""
+error_body = ""
 
 ## Notion API Access
 
-notion_token = "" # Should use a key management system instead; REPLACE BEFORE PLACING INTO VERSION CONTROL!!
+notion_token = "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" # Should use a key management system instead; REPLACE BEFORE PLACING INTO VERSION CONTROL!!
 
 notion_authorization = f'Bearer {notion_token}'
 notion_headers = {"Authorization": notion_authorization, "Notion-Version": '2022-06-28'}
@@ -267,9 +276,9 @@ for i in isbn_array:
                 properties=properties
             )
             print("Update successful: ", response)
-            message = message + "Updated " + book_data["book"]["title_long"] + " by " + book_data["book"]["authors"][0]  + " (" + book_data["book"]["isbn13"] +  ")" + "\n"
+            updated_body = updated_body + " - " + book_data["book"]["title_long"] + " by " + book_data["book"]["authors"][0]  + " (" + book_data["book"]["isbn13"] +  ")" + "\n"
         except Exception as e:
-            message = message + "Error with " + book_data["book"]["title_long"] + " by " + book_data["book"]["authors"][0]  + " (" + book_data["book"]["isbn13"] +  ")" + "\n"
+            error_body = error_body + " - " + book_data["book"]["title_long"] + " by " + book_data["book"]["authors"][0]  + " (" + book_data["book"]["isbn13"] +  ")" + "\n"
             print("Error updating page: ", e)
             
     #If a Notion page is not found with the right ISBN
@@ -315,9 +324,9 @@ for i in isbn_array:
                     properties=properties
                 )
                 print("Update successful: ", response)
-                message = message + "Updated " + book_data["book"]["title_long"] + " by " + book_data["book"]["authors"][0]  + " (" + book_data["book"]["isbn13"] +  ")" + "\n"
+                updated_body = updated_body + " - " + book_data["book"]["title_long"] + " by " + book_data["book"]["authors"][0]  + " (" + book_data["book"]["isbn13"] +  ")" + "\n"
             except Exception as e:
-                message = message + "Error with " + book_data["book"]["title_long"] + " by " + book_data["book"]["authors"][0]  + " (" + book_data["book"]["isbn13"] +  ")" + "\n"
+                error_body = error_body + " - " + book_data["book"]["title_long"] + " by " + book_data["book"]["authors"][0]  + " (" + book_data["book"]["isbn13"] +  ")" + "\n"
                 print("Error updating page: ", e)
         else:
             print("No results found in Title_Author_Found step.")
@@ -364,19 +373,36 @@ for i in isbn_array:
                 )
                 
                 print("New entry creation successful: ", response)
-                message = message + "Created " + book_data["book"]["title_long"] + " by " + book_data["book"]["authors"][0]  + " (" + book_data["book"]["isbn13"] +  ")" + "\n"
+                created_body = created_body + " - " + book_data["book"]["title_long"] + " by " + book_data["book"]["authors"][0]  + " (" + book_data["book"]["isbn13"] +  ")" + "\n"
             except Exception as e:
-                message = message + "Error with " + book_data["book"]["title_long"] + " by " + book_data["book"]["authors"][0]  + " (" + book_data["book"]["isbn13"] +  ")" + "\n"
+                error_body = error_body + " - " + book_data["book"]["title_long"] + " by " + book_data["book"]["authors"][0]  + " (" + book_data["book"]["isbn13"] +  ")" + "\n"
                 print("Error updating page: ", e)
 
 ## SEND COMPLETE PROCESS EMAIL WITH SUCCESSFUL AND ERROR BOOKS (TITLE, AUTHOR, ISBN)
 
 # sending the mail
-s.sendmail(sender_email_id, receiver_email_id, message)
+message['Subject'] = "Book Library Database Updated: " + str(len(isbn_array)) + " Books"
+
+if created_body != "":
+    body = body + "New Book Entries: \n"
+    body = body + created_body
+
+if updated_body != "":
+    body = body + "Updated Book Entries: \n"
+    body = body + updated_body
+
+if error_body != "":
+    body = body + "Book Entries with Errors: \n"
+    body = body + error_body
+
+message.attach(MIMEText(body, "plain"))
+
+if created_body != "" or updated_body != "" or error_body != "":
+    s.sendmail(sender_email_id, receiver_email_id, message.as_string())
+    print(f"Notification email has been sent.")
 
 # terminating the session
 s.quit()
-print(f"Notification email has been sent.")
 
 ## CLEAR SCANNER INPUT FILE FOR FUTURE SCANS
 open(input_file_path, 'w').close()

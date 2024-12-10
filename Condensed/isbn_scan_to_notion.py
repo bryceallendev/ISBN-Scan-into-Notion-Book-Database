@@ -9,7 +9,7 @@ from email.mime.text import MIMEText
 smtp_server = "smtp.gmail.com"
 smtp_port = 587
 sender_email_id = "brycejordanallen@gmail.com"
-sender_email_id_password = "***REMOVED***" # Should use a key management system instead; REPLACE BEFORE PLACING INTO VERSION CONTROL!!
+sender_email_id_password = "" # Should use a key management system instead; REPLACE BEFORE PLACING INTO VERSION CONTROL!!
 receiver_email_id = "bryjallen@icloud.com"
 
 # Create SMTP session
@@ -32,7 +32,7 @@ error_body = ""
 
 ## Notion API Access
 
-notion_token = "***REMOVED***" # Should use a key management system instead; REPLACE BEFORE PLACING INTO VERSION CONTROL!!
+notion_token = "" # Should use a key management system instead; REPLACE BEFORE PLACING INTO VERSION CONTROL!!
 
 notion_authorization = f'Bearer {notion_token}'
 notion_headers = {"Authorization": notion_authorization, "Notion-Version": '2022-06-28'}

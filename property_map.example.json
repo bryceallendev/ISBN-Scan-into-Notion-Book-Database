@@ -1,0 +1,16 @@
+{
+  "title": "Name",
+  "authors": "Author(s)",
+  "isbn13": "ISBN 13",
+  "isbn10": "ISBN 10",
+  "publishers": "Publisher(s)",
+  "genres": "Genre(s)",
+  "formats": "Type(s)",
+  "pages": "Page Count",
+  "edition": "Edition",
+  "published": "Publication Date",
+  "msrp": "MSRP",
+  "review_flag": "For Future Review",
+  "status": "Status",
+  "copies": "Number of Copies"
+}

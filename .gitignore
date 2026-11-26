@@ -1,1 +1,16 @@
-Condensed
+# Old local folder that held credentials
+Condensed/
+
+# Secrets and per-machine settings
+.env
+*.env
+!.env.example
+
+# Runtime data: scan queue, ISBNdb cache, logs, review lists
+data/
+
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/

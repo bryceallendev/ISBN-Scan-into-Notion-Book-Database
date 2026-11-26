@@ -9,7 +9,7 @@ def handler(pd: "pipedream"):
 
     # Step 2: Define Google Drive API URL for file upload
     upload_url = "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart"
-    folder_id = "1PwTVuIyFju8RDZS8sxcVWom-4pMucBMC"
+    folder_id = "YOUR_GOOGLE_DRIVE_FOLDER_ID"
   
     scanner_file = pd.steps["trigger"]["event"]["file"]["id"]
     scanner_update_url = f"https://www.googleapis.com/upload/drive/v3/files/{scanner_file}?uploadType=media"

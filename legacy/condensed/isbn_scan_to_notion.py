@@ -1,3 +1,8 @@
+# LEGACY: the original single-file job, kept for reference only. Superseded by
+# process_scans.py. Credentials that used to be written here now come from
+# environment variables. Do not run this: it has the matching bugs that
+# process_scans.py fixes.
+import os
 import json
 import requests
 from notion_client import Client
@@ -8,9 +13,9 @@ from email.mime.text import MIMEText
 # Email Configurations
 smtp_server = "smtp.gmail.com"
 smtp_port = 587
-sender_email_id = "brycejordanallen@gmail.com"
-sender_email_id_password = "" # Should use a key management system instead; REPLACE BEFORE PLACING INTO VERSION CONTROL!!
-receiver_email_id = "bryjallen@icloud.com"
+sender_email_id = os.environ.get("EMAIL_FROM", "")
+sender_email_id_password = os.environ.get("SMTP_PASSWORD", "")
+receiver_email_id = os.environ.get("EMAIL_TO", "")
 
 # Create SMTP session
 s = smtplib.SMTP(smtp_server, smtp_port)
@@ -25,14 +30,14 @@ message = MIMEMultipart()
 message['From'] = sender_email_id
 message['To'] = receiver_email_id
 
-body = "Hello, Bryce! \n Here's a record of the books you just scanned.\n \n"
+body = "Hello! \n Here's a record of the books you just scanned.\n \n"
 created_body = ""
 updated_body = ""
 error_body = ""
 
 ## Notion API Access
 
-notion_token = "" # Should use a key management system instead; REPLACE BEFORE PLACING INTO VERSION CONTROL!!
+notion_token = os.environ.get("NOTION_TOKEN", "")
 
 notion_authorization = f'Bearer {notion_token}'
 notion_headers = {"Authorization": notion_authorization, "Notion-Version": '2022-06-28'}
@@ -58,7 +63,7 @@ def read_isbn_from_file(file_path):
     
     return isbn_list
 
-input_file_path = r"C:\Users\ballen\Documents\GitHub\ISBN-Scan-into-Notion-Book-Database\Condensed\scanner.txt" # CHANGE TO WHERE THE INPUT FILE IS LOCATED
+input_file_path = os.environ.get("SCANNER_FILE", "scanner.txt") # CHANGE TO WHERE THE INPUT FILE IS LOCATED
 
 isbn_array = read_isbn_from_file(input_file_path)
 
@@ -69,7 +74,7 @@ for i in isbn_array:
     isbndbURL = "https://api2.isbndb.com/book/" + i;
 
     headers = {
-        "Authorization": "***REMOVED***",
+        "Authorization": os.environ["ISBNDB_API_KEY"],  # key was hardcoded here; removed
         "Accept": "*/*",
         "User-Agent": "insomnia/5.12.4",
         "Host": "api2.isbndb.com"
@@ -92,7 +97,7 @@ for i in isbn_array:
     ## SEARCH BOOK LIBRARY DATABASE (NOTION)
     try:
         isbn_exists_filter = notion.databases.query(
-            database_id="dd768fce-c062-4e4c-99c6-7f674c77e5ed",  # Book Library Notion Database # IF SCRIPT IS SHARED, THIS WILL NEED TO BE CHANGED
+            database_id=os.environ["NOTION_DATABASE_ID"],  # Book Library Notion Database # IF SCRIPT IS SHARED, THIS WILL NEED TO BE CHANGED
             filter={
               "or": [
                 { 
@@ -289,7 +294,7 @@ for i in isbn_array:
 
         try:
             filterResponse = notion.databases.query(
-                database_id="dd768fce-c062-4e4c-99c6-7f674c77e5ed",  # Book Library Notion Database
+                database_id=os.environ["NOTION_DATABASE_ID"],  # Book Library Notion Database
                 filter={
                     "and": [
                         {
@@ -347,7 +352,7 @@ for i in isbn_array:
             # Database to add page to
             parent = {
                 "type": "database_id",
-                "database_id": "dd768fce-c062-4e4c-99c6-7f674c77e5ed"
+                "database_id": os.environ["NOTION_DATABASE_ID"]
             }
             
             # Add cover image as page content

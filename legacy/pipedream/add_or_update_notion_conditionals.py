@@ -241,7 +241,7 @@ def handler(pd: "pipedream"):
 
         try:
             filterResponse = notion.databases.query(
-                database_id="dd768fce-c062-4e4c-99c6-7f674c77e5ed",  # Book Library Notion Database
+                database_id="YOUR_NOTION_DATABASE_ID",  # Book Library Notion Database
                 filter={
                     "and": [
                         {
@@ -690,7 +690,7 @@ def handler(pd: "pipedream"):
             # Database to add page to
             parent = {
                 "type": "database_id",
-                "database_id": "dd768fce-c062-4e4c-99c6-7f674c77e5ed"
+                "database_id": "YOUR_NOTION_DATABASE_ID"
             }
             
             # Add cover image as page content

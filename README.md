@@ -117,3 +117,12 @@ for ISBNdb Basic's one-call-per-second limit (`ISBNDB_MIN_INTERVAL_SECONDS`).
 
 `legacy/` holds the original Pipedream workflow steps and the earlier
 single-file script, for reference only.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE). You may use, copy,
+modify, distribute, and use the software commercially, subject to the terms
+of that license.
+
+Third-party dependencies and services remain subject to their own licenses
+and terms.
